@@ -57,6 +57,7 @@ The sieve partitions work deterministically: same seed + same survivor list = sa
 | `deepseek_verifier.py` | Parallel verification against DeepSeek reasoning |
 | `atomic_writer.py` | Thread-safe checkpoint writer for long-running sieves |
 | `sieve_a100.py` / `sieve_a100_classify.py` | A100-optimized sieve + mod9 classification |
+| `lightning_studio_automation.py` | **NEW** — Programmatic start/stop of Lightning AI Studio with GPU, runs sieve remotely |
 
 ## Quick Start
 
@@ -74,6 +75,37 @@ python master_orchestrator.py --seed 42 --nodes 3
 # Worker nodes
 python lightning_worker.py --orchestrator <ip>:<port>
 ```
+
+## Lightning AI Studio Automation
+
+To run the sieve on a Lightning AI GPU (L40S / A100) without manual web interface:
+
+### Prerequisites
+- A Lightning AI account and API token (get from [lightning.ai/settings/account](https://lightning.ai/settings/account))
+- The `requests` library (already in `requirements.txt`)
+
+### Usage
+
+```bash
+export LIGHTNING_API_TOKEN="your_token_here"
+
+# Default: L40S, run sieve with 8 threads
+python lightning_studio_automation.py
+
+# Custom GPU and command
+python lightning_studio_automation.py --gpu a100 --command "python sieve_a100.py"
+
+# Keep studio alive after sieve (for debugging)
+python lightning_studio_automation.py --no-stop
+```
+
+The script will:
+1. Create or reuse a Studio named `erdos-sieve-runner`
+2. Start the Studio (if stopped) and wait for it to become ready
+3. Execute the provided command inside the Studio
+4. Stop the Studio to release GPU resources (unless `--no-stop` is used)
+
+> **Note:** The underlying API endpoints may change; check [Lightning AI docs](https://lightning.ai/docs) for the latest `api/v1` specification. The script provides a template that can be easily adapted.
 
 ## Verification
 
@@ -98,6 +130,7 @@ Same vinculum operator, applied to integers instead of GPU fields.
 - **Kaggle (Hot Corridor)**: `commencethescourge/erdos-p100-hot-corridor-sieve` — P100 GPU, daily schedule
 - **Colab**: [erdos_colab_gpu_sieve.ipynb](file:///C:/Users/dasha/Projects/erdos-straus-solver/erdos_colab_gpu_sieve.ipynb) — CuPy-accelerated hot corridor sieve for T4/L4/A100 GPU runtimes with Google Drive auto-resume support.
 - **Colab LLM Verifier**: [erdos_colab_llm_verifier.ipynb](file:///C:/Users/dasha/Projects/erdos-straus-solver/erdos_colab_llm_verifier.ipynb) — Verification and math resonance analysis utilizing Google Gemini API keys to cross-check solutions and compile markdown reports.
+- **Lightning AI Studio**: See [Lightning AI Studio Automation](#lightning-ai-studio-automation) above for programmatic GPU compute.
 - **Local**: Bare-metal runs with configurable thread count
 
 ## Entity

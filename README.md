@@ -58,6 +58,7 @@ The sieve partitions work deterministically: same seed + same survivor list = sa
 | `atomic_writer.py` | Thread-safe checkpoint writer for long-running sieves |
 | `sieve_a100.py` / `sieve_a100_classify.py` | A100-optimized sieve + mod9 classification |
 | `lightning_studio_automation.py` | **NEW** — Programmatic start/stop of Lightning AI Studio with GPU, runs sieve remotely |
+| `kaggle_push.py` | **NEW** — Push notebook to Kaggle kernel programmatically (bypass broken CLI) |
 
 ## Quick Start
 
@@ -107,6 +108,30 @@ The script will:
 
 > **Note:** The underlying API endpoints may change; check [Lightning AI docs](https://lightning.ai/docs) for the latest `api/v1` specification. The script provides a template that can be easily adapted.
 
+## Kaggle Kernel Automation
+
+The CLI command `kaggle kernels push` currently returns empty API responses. Use the Python script `kaggle_push.py` to push notebooks to Kaggle kernels programmatically.
+
+### Prerequisites
+- Kaggle account and API credentials (configure with `kaggle configure` or place `kaggle.json` in `~/.kaggle/`)
+- Install the `kaggle` Python package (`pip install kaggle>=1.5.0`)
+
+### Usage
+
+```bash
+python kaggle_push.py --notebook my_notebook.ipynb --kernel user/kernel-name
+```
+
+Example pushing the hot corridor sieve:
+```bash
+python kaggle_push.py --notebook codex_topology_kaggle.ipynb --kernel commencethescourge/erdos-p100-hot-corridor-sieve
+```
+
+### Arguments
+- `--notebook` / `-n`: Path to the .ipynb notebook file (required)
+- `--kernel` / `-k`: Kernel slug in format `owner/kernel-name` (required)
+- `--title` / `-t`: Optional new title for the kernel (defaults to notebook metadata title)
+
 ## Verification
 
 The solver includes a self-verification mode that validates every discovered solution satisfies the 4/n = 1/a + 1/b + 1/c equation. The DeepSeek verifier cross-checks results against an independent reasoning path.
@@ -127,7 +152,7 @@ Same vinculum operator, applied to integers instead of GPU fields.
 ## Deployment
 
 - **Kaggle (Scale Prover)**: `commencethescourge/erdos-straus-scale-prover` — Numba-JIT accelerated Omega solver for 10⁹ range verification
-- **Kaggle (Hot Corridor)**: `commencethescourge/erdos-p100-hot-corridor-sieve` — P100 GPU, daily schedule
+- **Kaggle (Hot Corridor)**: `commencethescourge/erdos-p100-hot-corridor-sieve` — P100 GPU, daily schedule (push with `kaggle_push.py`)
 - **Colab**: [erdos_colab_gpu_sieve.ipynb](file:///C:/Users/dasha/Projects/erdos-straus-solver/erdos_colab_gpu_sieve.ipynb) — CuPy-accelerated hot corridor sieve for T4/L4/A100 GPU runtimes with Google Drive auto-resume support.
 - **Colab LLM Verifier**: [erdos_colab_llm_verifier.ipynb](file:///C:/Users/dasha/Projects/erdos-straus-solver/erdos_colab_llm_verifier.ipynb) — Verification and math resonance analysis utilizing Google Gemini API keys to cross-check solutions and compile markdown reports.
 - **Lightning AI Studio**: See [Lightning AI Studio Automation](#lightning-ai-studio-automation) above for programmatic GPU compute.
